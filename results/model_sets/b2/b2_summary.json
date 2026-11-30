@@ -1,0 +1,101 @@
+{
+  "design": "docs/AI2_B2_RISK_DESIGN_v1.md",
+  "design_sha256": "a378f47f1df59cbe393f0b4237d1ff0a67bfebba983001bf8c370eae28b92d30",
+  "code_commit": "b52593c414234a4cdd771efd5393028fb6202128",
+  "input_md5": {
+    "ai1_results.csv": "b229e61968e2e026c4669b8001903390",
+    "experiment_labels.csv": "a00ba8ac74c805b5b54eaf4cfac7bf14"
+  },
+  "rows": 68,
+  "score_mismatch_rows": 0,
+  "status": "개발 시험 (AI① 요약을 본 뒤 설계, 독립 검증 아님)",
+  "result": {
+    "1_false_alarm": {
+      "k": 0,
+      "n": 19,
+      "rate": 0.0,
+      "limit": 0.05,
+      "pass": true
+    },
+    "2_detection": {
+      "k": 20,
+      "n": 32,
+      "rate": 0.625,
+      "limit": 0.8,
+      "pass": false
+    },
+    "3_order": {
+      "medians": {
+        "정상": 7.214862856293445,
+        "DMG1": 6.304683078856941,
+        "DMG2": 79.79130391128419,
+        "DMG3": 100.0
+      },
+      "pass": false
+    },
+    "4_grade_distribution": {
+      "기준 / INT": {
+        "경고": 0,
+        "위험": 0,
+        "정상": 4
+      },
+      "복구 / RCV": {
+        "경고": 0,
+        "위험": 0,
+        "정상": 10
+      },
+      "손상 탐지 / DMG1": {
+        "경고": 0,
+        "위험": 0,
+        "정상": 12
+      },
+      "손상 탐지 / DMG2": {
+        "경고": 1,
+        "위험": 9,
+        "정상": 0
+      },
+      "손상 탐지 / DMG3": {
+        "경고": 0,
+        "위험": 10,
+        "정상": 0
+      },
+      "임계값 / INT": {
+        "경고": 0,
+        "위험": 0,
+        "정상": 3
+      },
+      "정상 오경보 / INT": {
+        "경고": 0,
+        "위험": 0,
+        "정상": 19
+      }
+    },
+    "5_ai1_agreement": {
+      "ai1_true_ai2_normal": 0,
+      "ai1_false_ai2_abnormal": 0
+    },
+    "per_state_detection": {
+      "DMG1": {
+        "k": 0,
+        "n": 12,
+        "rate": 0.0,
+        "danger": 0
+      },
+      "DMG2": {
+        "k": 10,
+        "n": 10,
+        "rate": 1.0,
+        "danger": 9
+      },
+      "DMG3": {
+        "k": 10,
+        "n": 10,
+        "rate": 1.0,
+        "danger": 10
+      }
+    },
+    "held": 0,
+    "decision": "개발 시험 통과 못 함"
+  },
+  "run_at": "2026-11-30T03:37:44+00:00"
+}
