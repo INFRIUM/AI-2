@@ -1,0 +1,559 @@
+{
+  "design": "docs/AI2_A1_PUBLIC_GRADE_v1.md",
+  "design_sha256": "aa716bd86ca42bee2b38d3b3d0fc94839c9f8c15e02e3a1c79571d4db16bdbf5",
+  "code_commit": "12d3e96309d9b118475574e02345da79a960d154",
+  "input_md5": {
+    "ai1_results.csv": "6472fd4677ece4bd9f3b291aa4f1b411",
+    "experiment_labels.csv": "a00ba8ac74c805b5b54eaf4cfac7bf14"
+  },
+  "rows": 2880,
+  "ratio_mismatch_rows": 0,
+  "status": "등급 산출 (AI① 결과를 본 뒤, 검증 아님)",
+  "results": {
+    "1.0-2sensor-R2": {
+      "main": false,
+      "1_false_alarm_warning": {
+        "k": 0,
+        "n": 76,
+        "rate": 0.0,
+        "limit": 0.05
+      },
+      "2_detection_warning": {
+        "k": 415,
+        "n": 624,
+        "rate": 0.6650641025641025,
+        "limit": 0.8
+      },
+      "3_order": {
+        "medians": {
+          "시험 정상": 6.090734771860787,
+          "손상": 49.0
+        },
+        "pass": true
+      },
+      "4_per_state": {
+        "DS1": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS2": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS3": {
+          "warning": {
+            "k": 1,
+            "n": 78,
+            "rate": 0.01282051282051282
+          },
+          "caution_or_above": {
+            "k": 8,
+            "n": 80,
+            "rate": 0.1
+          }
+        },
+        "DS4": {
+          "warning": {
+            "k": 10,
+            "n": 78,
+            "rate": 0.1282051282051282
+          },
+          "caution_or_above": {
+            "k": 13,
+            "n": 80,
+            "rate": 0.1625
+          }
+        },
+        "DS5": {
+          "warning": {
+            "k": 64,
+            "n": 78,
+            "rate": 0.8205128205128205
+          },
+          "caution_or_above": {
+            "k": 67,
+            "n": 80,
+            "rate": 0.8375
+          }
+        },
+        "DS6": {
+          "warning": {
+            "k": 41,
+            "n": 78,
+            "rate": 0.5256410256410257
+          },
+          "caution_or_above": {
+            "k": 48,
+            "n": 80,
+            "rate": 0.6
+          }
+        },
+        "DS7": {
+          "warning": {
+            "k": 65,
+            "n": 78,
+            "rate": 0.8333333333333334
+          },
+          "caution_or_above": {
+            "k": 69,
+            "n": 80,
+            "rate": 0.8625
+          }
+        },
+        "DS8": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        }
+      },
+      "5_false_alarm_caution_or_above": {
+        "k": 0,
+        "n": 80,
+        "rate": 0.0
+      },
+      "6_early_windows": {
+        "damage": {
+          "정상": 5,
+          "주의": 11
+        },
+        "test_normal": {
+          "정상": 4,
+          "주의": 0
+        }
+      },
+      "held": 0,
+      "decision": "등급 산출 기준 미충족"
+    },
+    "1.0-2sensor-R3": {
+      "main": true,
+      "1_false_alarm_warning": {
+        "k": 75,
+        "n": 78,
+        "rate": 0.9615384615384616,
+        "limit": 0.05
+      },
+      "2_detection_warning": {
+        "k": 489,
+        "n": 624,
+        "rate": 0.7836538461538461,
+        "limit": 0.8
+      },
+      "3_order": {
+        "medians": {
+          "시험 정상": 49.0,
+          "손상": 61.23644425017827
+        },
+        "pass": true
+      },
+      "4_per_state": {
+        "DS1": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS2": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS3": {
+          "warning": {
+            "k": 10,
+            "n": 78,
+            "rate": 0.1282051282051282
+          },
+          "caution_or_above": {
+            "k": 25,
+            "n": 80,
+            "rate": 0.3125
+          }
+        },
+        "DS4": {
+          "warning": {
+            "k": 15,
+            "n": 78,
+            "rate": 0.19230769230769232
+          },
+          "caution_or_above": {
+            "k": 24,
+            "n": 80,
+            "rate": 0.3
+          }
+        },
+        "DS5": {
+          "warning": {
+            "k": 74,
+            "n": 78,
+            "rate": 0.9487179487179487
+          },
+          "caution_or_above": {
+            "k": 76,
+            "n": 80,
+            "rate": 0.95
+          }
+        },
+        "DS6": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS7": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS8": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        }
+      },
+      "5_false_alarm_caution_or_above": {
+        "k": 77,
+        "n": 80,
+        "rate": 0.9625
+      },
+      "6_early_windows": {
+        "damage": {
+          "주의": 16
+        },
+        "test_normal": {
+          "주의": 2
+        }
+      },
+      "held": 0,
+      "decision": "등급 산출 기준 미충족"
+    },
+    "1.0-40ch-R1": {
+      "main": false,
+      "1_false_alarm_warning": {
+        "k": 1,
+        "n": 76,
+        "rate": 0.013157894736842105,
+        "limit": 0.05
+      },
+      "2_detection_warning": {
+        "k": 618,
+        "n": 624,
+        "rate": 0.9903846153846154,
+        "limit": 0.8
+      },
+      "3_order": {
+        "medians": {
+          "시험 정상": 12.452043839498177,
+          "손상": 79.0
+        },
+        "pass": true
+      },
+      "4_per_state": {
+        "DS1": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS2": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS3": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS4": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS5": {
+          "warning": {
+            "k": 72,
+            "n": 78,
+            "rate": 0.9230769230769231
+          },
+          "caution_or_above": {
+            "k": 74,
+            "n": 80,
+            "rate": 0.925
+          }
+        },
+        "DS6": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS7": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS8": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        }
+      },
+      "5_false_alarm_caution_or_above": {
+        "k": 3,
+        "n": 80,
+        "rate": 0.0375
+      },
+      "6_early_windows": {
+        "damage": {
+          "주의": 16,
+          "정상": 0
+        },
+        "test_normal": {
+          "주의": 0,
+          "정상": 4
+        }
+      },
+      "held": 0,
+      "decision": "등급 산출 기준 충족"
+    },
+    "1.0-40ch-R3": {
+      "main": true,
+      "1_false_alarm_warning": {
+        "k": 78,
+        "n": 78,
+        "rate": 1.0,
+        "limit": 0.05
+      },
+      "2_detection_warning": {
+        "k": 624,
+        "n": 624,
+        "rate": 1.0,
+        "limit": 0.8
+      },
+      "3_order": {
+        "medians": {
+          "시험 정상": 79.0,
+          "손상": 79.0
+        },
+        "pass": false
+      },
+      "4_per_state": {
+        "DS1": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS2": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS3": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS4": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS5": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS6": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS7": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        },
+        "DS8": {
+          "warning": {
+            "k": 78,
+            "n": 78,
+            "rate": 1.0
+          },
+          "caution_or_above": {
+            "k": 80,
+            "n": 80,
+            "rate": 1.0
+          }
+        }
+      },
+      "5_false_alarm_caution_or_above": {
+        "k": 80,
+        "n": 80,
+        "rate": 1.0
+      },
+      "6_early_windows": {
+        "damage": {
+          "주의": 16
+        },
+        "test_normal": {
+          "주의": 2
+        }
+      },
+      "held": 0,
+      "decision": "등급 산출 기준 미충족"
+    }
+  },
+  "run_at": "2026-11-30T13:58:30+00:00"
+}
