@@ -1,0 +1,172 @@
+{
+  "design": "docs/AI2_HW_GRADE_DESIGN_v3.md",
+  "design_sha256": "bf18e2a4e72a477d22c73fc984ca4c1678ee44b39a1ec532f66bec7405ff8d53",
+  "code_commit": "5094b0a8b5861f8b26e5e5e552f6fd24b3be722e",
+  "ai1_commit": "5104184",
+  "input_md5": {
+    "ai1_results.csv": "f08e892b6321cc2ef1750a874b506e8b",
+    "experiment_labels.csv": "ca2a1ec124f06c584eda9fe33c068fcc"
+  },
+  "ungraded_rows": 0,
+  "status": "합성 시연 (검증 아님): v3 규칙을 AI① 합성 데이터에 적용",
+  "demo": true,
+  "results": {
+    "BOX B2_HW_FREEDECAY_FREQ demo": {
+      "bridge": "BOX",
+      "family": "B2",
+      "rule": "주의 이상 기준",
+      "unit": "충격 1회",
+      "min_n": {
+        "normal": 20,
+        "big": 10
+      },
+      "1_false_alarm": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "limit": 0.05
+      },
+      "2_big_damage": {
+        "k": 10,
+        "n": 10,
+        "rate": 1.0,
+        "limit": 0.8
+      },
+      "3_order_median": {
+        "medians": {
+          "정상": 7.810472386357125,
+          "작은 손상": 35.23806664822115,
+          "큰 손상": 97.98326208076867
+        },
+        "pass": true
+      },
+      "4_small_damage_by_level": {
+        "1": {
+          "k": 10,
+          "n": 10,
+          "rate": 1.0
+        }
+      },
+      "5_false_alarm_by_day": {
+        "2026-12-06": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0
+        }
+      },
+      "5_false_alarm_reassembled": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "6_grade_distribution": {
+        "기준": {
+          "정상": 20,
+          "주의": 0,
+          "위험": 0
+        },
+        "오경보 평가": {
+          "정상": 20,
+          "주의": 0,
+          "위험": 0
+        },
+        "작은 손상": {
+          "정상": 0,
+          "주의": 10,
+          "위험": 0
+        },
+        "큰 손상": {
+          "정상": 0,
+          "주의": 0,
+          "위험": 10
+        }
+      },
+      "held": 0,
+      "state": "HW 적합"
+    },
+    "TRUSS B2_HW_FREEDECAY_FREQ demo": {
+      "bridge": "TRUSS",
+      "family": "B2",
+      "rule": "주의 이상 기준",
+      "unit": "충격 1회",
+      "min_n": {
+        "normal": 20,
+        "big": 10
+      },
+      "1_false_alarm": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "limit": 0.05
+      },
+      "2_big_damage": {
+        "k": 10,
+        "n": 10,
+        "rate": 1.0,
+        "limit": 0.8
+      },
+      "3_order_median": {
+        "medians": {
+          "정상": 7.812177080258809,
+          "작은 손상": 35.236182100068156,
+          "큰 손상": 97.98778640523196
+        },
+        "pass": true
+      },
+      "4_small_damage_by_level": {
+        "1": {
+          "k": 10,
+          "n": 10,
+          "rate": 1.0
+        }
+      },
+      "5_false_alarm_by_day": {
+        "2026-12-06": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0
+        }
+      },
+      "5_false_alarm_reassembled": {
+        "k": 0,
+        "n": 0,
+        "rate": null
+      },
+      "6_grade_distribution": {
+        "기준": {
+          "정상": 20,
+          "주의": 0,
+          "위험": 0
+        },
+        "오경보 평가": {
+          "정상": 20,
+          "주의": 0,
+          "위험": 0
+        },
+        "작은 손상": {
+          "정상": 0,
+          "주의": 10,
+          "위험": 0
+        },
+        "큰 손상": {
+          "정상": 0,
+          "주의": 0,
+          "위험": 10
+        }
+      },
+      "held": 0,
+      "state": "HW 적합"
+    },
+    "BOX A1": {
+      "bridge": "BOX",
+      "family": "A1",
+      "state": "검증 미실시"
+    },
+    "TRUSS A1": {
+      "bridge": "TRUSS",
+      "family": "A1",
+      "state": "검증 미실시"
+    }
+  },
+  "run_at": "2026-12-07T03:24:53+00:00"
+}
