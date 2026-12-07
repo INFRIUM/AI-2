@@ -67,6 +67,27 @@ def test_two_false_alarms_fail(tmp_path):
     assert s["results"]["TRUSS B2_HW_FREQ hw1"]["state"] == "HW 부적합"
 
 
+def test_per_impact_labels_same_result(tmp_path):
+    _make(tmp_path)
+    a = h.run(tmp_path, tmp_path / "a", ai1_commit="x")["results"]
+    res = pd.read_csv(tmp_path / "ai1_results.csv")
+    lab = pd.read_csv(tmp_path / "experiment_labels.csv")
+    res[["experiment_id", "window_start_us"]].merge(lab, on="experiment_id").to_csv(
+        tmp_path / "experiment_labels.csv", index=False)
+    b = h.run(tmp_path, tmp_path / "b", ai1_commit="x")["results"]
+    assert a == b
+
+
+def test_per_impact_labels_missing_row_stops(tmp_path):
+    _make(tmp_path)
+    res = pd.read_csv(tmp_path / "ai1_results.csv")
+    lab = pd.read_csv(tmp_path / "experiment_labels.csv")
+    res[["experiment_id", "window_start_us"]].merge(lab, on="experiment_id").iloc[1:].to_csv(
+        tmp_path / "experiment_labels.csv", index=False)
+    with pytest.raises(h.InputError):
+        h.run(tmp_path, tmp_path / "o", ai1_commit="x")
+
+
 def test_bridge_column_required(tmp_path):
     _make(tmp_path)
     pd.read_csv(tmp_path / "experiment_labels.csv").drop(columns=["bridge"]).to_csv(

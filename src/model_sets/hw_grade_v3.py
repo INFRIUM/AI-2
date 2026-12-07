@@ -1,6 +1,8 @@
 """AI2 HW grade design v3: grade AI1 HW anomaly results (A1, B2) per bridge, with minimum data and 4 states.
 
 Design: docs/AI2_HW_GRADE_DESIGN_v3.md. Grade rules are the same as v2 (src/model_sets/hw_grade.py).
+Input fix 2026-12-07 (before any real HW data): labels keyed per impact (experiment_id + window_start_us) are
+accepted; grade rules, evaluation, minimum counts and states are unchanged.
 Run once; refuses to rerun if the summary exists.
 """
 from __future__ import annotations
@@ -43,10 +45,14 @@ def load(data_dir: Path) -> pd.DataFrame:
             lab[col] = default
     if "hold_reason" not in res:
         res["hold_reason"] = None
-    d = res.merge(lab[LAB_COLS + ["reassembled", "temperature_c"]], on="experiment_id", how="left",
-                  validate="many_to_one")
+    # Labels may be one row per experiment_id, or one row per impact (experiment_id + window_start_us).
+    on = ["experiment_id", "window_start_us"] if "window_start_us" in lab else ["experiment_id"]
+    if lab.duplicated(on).any():
+        raise InputError(f"duplicate label keys {on}")
+    d = res.merge(lab[on + [c for c in LAB_COLS + ["reassembled", "temperature_c"] if c not in on]],
+                  on=on, how="left", validate="many_to_one")
     if d["damage_level"].isna().any():
-        raise InputError("experiment_id missing in labels")
+        raise InputError(f"result rows missing in labels (key {on})")
     d["bridge"] = d["bridge"].astype(str).str.upper()
     d["damage_level"] = d["damage_level"].astype(int)
     d["reassembled"] = d["reassembled"].fillna(0).astype(int)
