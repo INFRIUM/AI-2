@@ -29,6 +29,7 @@ BRIDGES = ("BOX", "TRUSS")
 FAMILIES = ("A1", "B2")
 MIN_N = {"A1": {"normal": 100, "big": 50}, "B2": {"normal": 20, "big": 10}}
 STATUS = "HW 적합성 판단 v3 (AI① HW 결과를 받기 전에 설계 고정)"
+DEMO_STATUS = "합성 시연 (검증 아님): v3 규칙을 AI① 합성 데이터에 적용"
 
 
 def load(data_dir: Path) -> pd.DataFrame:
@@ -121,7 +122,9 @@ def evaluate(g: pd.DataFrame, fam: str) -> dict:
     }
 
 
-def run(data_dir: Path = DATA_DIR, out_dir: Path = OUT_DIR, ai1_commit: str | None = None) -> dict:
+def run(data_dir: Path = DATA_DIR, out_dir: Path = OUT_DIR, ai1_commit: str | None = None,
+        demo: bool = False) -> dict:
+    status = DEMO_STATUS if demo else STATUS
     summary_path = out_dir / "hw_summary.json"
     if summary_path.exists():
         raise SystemExit(f"already run: {summary_path}")
@@ -145,7 +148,7 @@ def run(data_dir: Path = DATA_DIR, out_dir: Path = OUT_DIR, ai1_commit: str | No
     if graded:
         w = pd.concat(graded)
         w["reason"] = w.apply(reason, axis=1)
-        w["status"] = STATUS
+        w["status"] = status
         w.sort_values(KEY)[cols].to_csv(out_dir / "hw_grades.csv", index=False, lineterminator="\n")
     else:
         pd.DataFrame(columns=cols).to_csv(out_dir / "hw_grades.csv", index=False)
@@ -156,7 +159,8 @@ def run(data_dir: Path = DATA_DIR, out_dir: Path = OUT_DIR, ai1_commit: str | No
         "ai1_commit": ai1_commit,
         "input_md5": {n: md5(data_dir / n) for n in ("ai1_results.csv", "experiment_labels.csv")},
         "ungraded_rows": int(d["family"].isna().sum()),
-        "status": STATUS,
+        "status": status,
+        "demo": demo,
         "results": results,
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -169,8 +173,11 @@ def main(argv=None) -> int:
     ap.add_argument("--data-dir", type=Path, default=DATA_DIR)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--ai1-commit", required=True, help="AI-1 commit given in the delivery comment")
+    ap.add_argument("--demo", action="store_true", help="synthetic demo: label outputs as 시연 (검증 아님)")
     args = ap.parse_args(argv)
-    s = run(args.data_dir, args.out_dir, args.ai1_commit)
+    s = run(args.data_dir, args.out_dir, args.ai1_commit, demo=args.demo)
+    if s["demo"]:
+        print(DEMO_STATUS)
     for k, r in s["results"].items():
         if "1_false_alarm" in r:
             print(f"{k}: 오경보 {r['1_false_alarm']['rate']} (n={r['1_false_alarm']['n']}), "

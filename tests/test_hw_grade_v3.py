@@ -94,3 +94,11 @@ def test_bridge_column_required(tmp_path):
         tmp_path / "experiment_labels.csv", index=False)
     with pytest.raises(h.InputError):
         h.run(tmp_path, tmp_path / "o", ai1_commit="x")
+
+
+def test_demo_label(tmp_path):
+    _make(tmp_path)
+    s = h.run(tmp_path, tmp_path / "o", ai1_commit="x", demo=True)
+    assert s["demo"] is True and s["status"] == h.DEMO_STATUS
+    g = pd.read_csv(tmp_path / "o" / "hw_grades.csv")
+    assert set(g["status"]) == {h.DEMO_STATUS}
