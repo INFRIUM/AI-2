@@ -12,7 +12,7 @@ AI①의 `B2_RESULT`(충격 판정)와 `AI1_STATUS`(10초 상태)를 받아, 고
 | `core.py` | 등급 계산 (v3와 같은 함수), 화면 모드, 전송 대기 목록 |
 | `sender.py` | BE 전송, 재전송 (1, 2, 4…초, 최대 60초), 400·401·409는 재전송 안 함 |
 | `app.py` | AI① 수신 주소 `POST /api/v1/ai1/b2-messages`, 상태 확인 `GET /api/v1/ai2/health` |
-| `replay_demo.py` | AI① 합성 시연 CSV를 `B2_RESULT` 메시지로 바꾸고 다시 보내기 (연동 테스트 6번) |
+| `replay_demo.py` | AI① 합성 CSV를 `B2_RESULT` 메시지로 바꾸고 다시 보내기 (연동 테스트 6번, 연결 확인용) |
 
 ## 2. 설정 (환경 변수, 값은 메신저로 받고 저장소에 올리지 않음)
 
@@ -36,7 +36,9 @@ AI2_INGEST_TOKEN=<AI① 토큰> AI2_BE_INGEST_URL=<BE 주소> AI2_BE_TOKEN=<BE �
 - 인증 없는 공개 인터넷에 열지 않는다. 개발 네트워크 안에서만 쓴다.
 - 전송 대기 목록에는 **등급 결과만** 남는다 (원시 데이터 없음). 같은 `impact_event_id`는 다시 계산하지 않으므로, 서버를 다시 켜도 BE에 같은 내용이 간다.
 
-## 4. 합성 시연 다시 보내기 (연동 테스트 6번)
+## 4. 합성 데이터로 연결 확인 (연동 테스트 6번, 발표에는 쓰지 않음)
+
+센서 없이 AI② 서버와 BE 연결이 끝까지 되는지 확인하는 용도다. **15주차 발표에는 합성 데이터를 쓰지 않는다** (발표는 HW 실측 데이터).
 
 ```bash
 .venv/bin/python -m src.hw_realtime.replay_demo --data-dir data/raw/ai1_hw_demo_5104184 --post http://127.0.0.1:8003/api/v1/ai1/b2-messages --token <AI① 토큰>
