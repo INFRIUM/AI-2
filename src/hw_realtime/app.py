@@ -8,6 +8,7 @@ Without AI2_BE_INGEST_URL, graded results stay in the outbox file (dry run).
 """
 from __future__ import annotations
 
+import logging
 import os
 import threading
 from contextlib import asynccontextmanager
@@ -23,6 +24,7 @@ from src.hw_realtime.core import ROOT, Grader, load_hw_states
 from src.hw_realtime.sender import BeSender
 
 PATH = "/api/v1/ai1/b2-messages"
+log = logging.getLogger("uvicorn.error")
 
 
 def create_app(grader: Grader | None = None, sender: BeSender | None = None, token: str | None = None,
@@ -52,6 +54,7 @@ def create_app(grader: Grader | None = None, sender: BeSender | None = None, tok
     async def receive(request: Request, background: BackgroundTasks,
                       authorization: str | None = Header(default=None)) -> Any:
         if not token or authorization != f"Bearer {token}":
+            log.warning("AI① 요청 거절: 토큰 없음 또는 불일치 (401)")
             raise HTTPException(status_code=401, detail="invalid token")
         try:
             raw = await request.json()
@@ -66,15 +69,21 @@ def create_app(grader: Grader | None = None, sender: BeSender | None = None, tok
             else:
                 raise HTTPException(status_code=422, detail="message_type must be B2_RESULT or AI1_STATUS")
         except ValidationError as e:
+            log.warning("AI① 요청 거절: 형식 오류 (422) %s", "; ".join(".".join(map(str, x["loc"])) for x in e.errors()))
             raise HTTPException(status_code=422, detail=[{"field": ".".join(map(str, x["loc"])), "msg": x["msg"]}
                                                          for x in e.errors()])
         if kind == "AI1_STATUS":
+            log.info("AI① AI1_STATUS  %s %s %s", msg.bridge_id, msg.ai1_state, msg.status_at)
             background.add_task(sender.send_status, grader.status_payload(msg))
             return JSONResponse(status_code=200, content={"status": "received", "message_type": kind})
         outcome, item = grader.accept_result(msg, raw)
         if outcome == "new":
             background.add_task(sender.flush, grader)
         event = item["payload"]["events"][0]
+        log.info("AI① B2_RESULT   %s %s impact_at=%s r=%s → %s %s (%s)", msg.bridge_id, msg.impact_event_id,
+                 msg.impact_at, msg.score_ratio, event["risk_level"],
+                 "점수 없음" if event["risk_score"] is None else f"{event['risk_score']:.1f}점",
+                 {"new": "새로 받음", "duplicate": "중복", "conflict": "같은 ID 다른 내용"}[outcome])
         return JSONResponse(status_code=201 if outcome == "new" else 200, content={
             "status": "received", "duplicate": outcome != "new", "conflict": outcome == "conflict",
             "impact_event_id": msg.impact_event_id, "risk_level": event["risk_level"],

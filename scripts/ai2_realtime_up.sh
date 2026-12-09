@@ -90,6 +90,11 @@ echo "  상태 확인     $PUBLIC/api/v1/ai2/health"
 echo "  BE 전송       ${AI2_BE_INGEST_URL:-(없음)}"
 echo "  로그          $SERVER_LOG, $NGROK_LOG"
 
+echo
+echo "---- 요청 기록 (GET/POST, AI① 메시지, BE 전송) ----"
+tail -n 0 -F "$SERVER_LOG" 2>/dev/null &
+PIDS+=($!)
+
 while kill -0 "${PIDS[0]}" 2>/dev/null && kill -0 "${PIDS[1]}" 2>/dev/null; do
   sleep 1
 done
