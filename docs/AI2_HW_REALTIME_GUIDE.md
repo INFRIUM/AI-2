@@ -25,6 +25,22 @@ AI①의 `B2_RESULT`(충격 판정)와 `AI1_STATUS`(10초 상태)를 받아, 고
 
 ## 3. 실행
 
+설정값은 저장소 폴더의 `.env.ai2_realtime` 파일(권한 600, `.gitignore`의 `.env.*`로 올라가지 않음)에 두고 불러온다. AI① 토큰(`AI2_INGEST_TOKEN`)은 AI②가 만들어 AI①에 메신저로 준다.
+
+```bash
+set -a; source .env.ai2_realtime; set +a; .venv/bin/python -m uvicorn --factory src.hw_realtime.app:create_app --host 127.0.0.1 --port 8003
+```
+
+AI①이 밖에서 접속해야 하면 다른 터미널에서 터널을 연다 (토큰 없는 요청은 401).
+
+```bash
+ngrok http 8003
+```
+
+AI① 수신 주소: `<ngrok 주소>/api/v1/ai1/b2-messages`
+
+아래는 변수를 직접 적는 방식이다.
+
 ```bash
 cd /Users/gnswl/Documents/INFRIUM/ai2
 ```
