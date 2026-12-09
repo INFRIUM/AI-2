@@ -48,6 +48,7 @@ cleanup() {
   for p in "${PIDS[@]:-}"; do
     [ -n "$p" ] && kill "$p" 2>/dev/null || true
   done
+  pkill -f "tail -n 0 -F $SERVER_LOG" 2>/dev/null || true
   wait 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
@@ -92,7 +93,7 @@ echo "  로그          $SERVER_LOG, $NGROK_LOG"
 
 echo
 echo "---- 요청 기록 (GET/POST, AI① 메시지, BE 전송) ----"
-tail -n 0 -F "$SERVER_LOG" 2>/dev/null &
+tail -n 0 -F "$SERVER_LOG" 2>/dev/null | awk -f "$ROOT/scripts/ai2_log_color.awk" &
 PIDS+=($!)
 
 while kill -0 "${PIDS[0]}" 2>/dev/null && kill -0 "${PIDS[1]}" 2>/dev/null; do
