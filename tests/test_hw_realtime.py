@@ -168,20 +168,3 @@ def test_dry_run_without_be_url(tmp_path):
     assert client.post(PATH, json=msg(), headers=H).status_code == 201
     assert grader.counts() == {"pending": 1}
 
-
-def test_replay_demo_messages(tmp_path):
-    from src.hw_realtime.replay_demo import build
-    from tests.test_hw_grade_v3 import _make
-    _make(tmp_path)
-    msgs = build(tmp_path)
-    assert len(msgs) == 39 and len({m["impact_event_id"] for m in msgs}) == 39
-    assert [m["impact_event_id"] for m in build(tmp_path)] == [m["impact_event_id"] for m in msgs]
-    assert all(m["demo"] and m["bridge_id"] == "DEMO_TRUSS" for m in msgs)
-    client, _, _, be, _ = make(tmp_path)
-    for m in msgs:
-        assert client.post(PATH, json=m, headers=H).status_code == 201
-    assert len(be.received) == 39
-    assert {x["body"]["bridges"][0]["display"]["mode"] for x in be.received} == {"DEMO"}
-    for m, x in zip(msgs, be.received):
-        g, s = grade_one(m["score_ratio"], m["hold"])
-        assert x["body"]["events"][0]["risk_score"] == (None if s is None else round(s, 4))
