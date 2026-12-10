@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.hw_realtime.app import PATH, create_app
+from src.hw_realtime.contract import B2Result
 from src.hw_realtime.core import Grader, grade_one, load_hw_states
 from src.hw_realtime.sender import BeSender, backoff
 from src.model_sets.hw_grade import grade_b2
@@ -148,6 +149,31 @@ def test_be_down_then_retry(tmp_path):
     clock.t = backoff(1) + 0.01
     assert sender.flush(grader)["sent"] == 1 and grader.counts() == {"sent": 1}
     assert [backoff(n) for n in (1, 2, 3, 4, 8)] == [1, 2, 4, 8, 60]
+
+
+def test_concurrent_flush_posts_once(tmp_path):
+    """Background flush and the retry thread must not post the same pending event twice."""
+    import threading
+    gate, entered = threading.Event(), threading.Event()
+    received = []
+
+    def slow(request):
+        received.append(1)
+        entered.set()
+        gate.wait(2)
+        return httpx.Response(201)
+
+    grader = Grader(tmp_path / "rt", {})
+    sender = BeSender("http://be.test/x", "t", client=httpx.Client(transport=httpx.MockTransport(slow)))
+    grader.accept_result(B2Result.model_validate(msg()), msg())
+    first = threading.Thread(target=sender.flush, args=(grader,))
+    first.start()
+    assert entered.wait(2)
+    second = threading.Thread(target=sender.flush, args=(grader,))
+    second.start()
+    gate.set()
+    first.join(2), second.join(2)
+    assert len(received) == 1 and grader.counts() == {"sent": 1}
 
 
 @pytest.mark.parametrize("code", [400, 401, 409])

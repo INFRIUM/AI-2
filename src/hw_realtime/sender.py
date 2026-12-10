@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import Callable
 
@@ -25,6 +26,9 @@ class BeSender:
         self.client = client or httpx.Client(timeout=10.0)
         self.headers = {"Authorization": f"Bearer {token}"} if token else {}
         self.clock = clock
+        # flush runs from the per-event background task and the 1 s retry thread; one at a time,
+        # so the same pending item is never posted twice.
+        self._flush_lock = threading.Lock()
 
     @property
     def enabled(self) -> bool:
@@ -42,6 +46,10 @@ class BeSender:
         out = {"sent": 0, "retry": 0, "failed": 0}
         if not self.enabled:
             return out
+        with self._flush_lock:
+            return self._flush(grader, out)
+
+    def _flush(self, grader: Grader, out: dict[str, int]) -> dict[str, int]:
         now = self.clock()
         for item in grader.due(now):
             code, text = self.post(item["payload"])
