@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import logging
 import os
+import sqlite3
 import threading
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from src.hw_realtime.contract import Ai1Status, B2Result
+from src.hw_realtime.contract import Ai1Status, B2Result, ShockEvent
 from src.hw_realtime.core import ROOT, Grader, load_hw_states
 from src.hw_realtime.sender import BeSender
 
@@ -66,12 +67,40 @@ def create_app(grader: Grader | None = None, sender: BeSender | None = None, tok
                 msg = B2Result.model_validate(raw)
             elif kind == "AI1_STATUS":
                 msg = Ai1Status.model_validate(raw)
+            elif kind == "SHOCK_EVENT":
+                msg = ShockEvent.model_validate(raw)
             else:
-                raise HTTPException(status_code=422, detail="message_type must be B2_RESULT or AI1_STATUS")
+                raise HTTPException(status_code=422, detail="unknown message_type")
         except ValidationError as e:
             log.warning("AI① 요청 거절: 형식 오류 (422) %s", "; ".join(".".join(map(str, x["loc"])) for x in e.errors()))
             raise HTTPException(status_code=422, detail=[{"field": ".".join(map(str, x["loc"])), "msg": x["msg"]}
                                                          for x in e.errors()])
+        if kind == "SHOCK_EVENT":
+            event_id = str(msg.shock_event_id)
+            payload = msg.model_dump_json()
+            try:
+                with closing(sqlite3.connect(grader.runtime_dir / "shock_events.sqlite3")) as db, db:
+                    db.execute("CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+                    new = db.execute("INSERT INTO events VALUES (?, ?) ON CONFLICT(id) DO NOTHING",
+                                     (event_id, payload)).rowcount == 1
+                    if not new:
+                        stored, = db.execute("SELECT payload FROM events WHERE id = ?", (event_id,)).fetchone()
+                        if ShockEvent.model_validate_json(stored) != msg:
+                            raise HTTPException(status_code=409, detail="conflicting shock_event_id")
+                outcome, item = grader.accept_shock(msg)
+            except (sqlite3.Error, OSError):
+                log.exception("SHOCK_EVENT storage failed")
+                raise HTTPException(status_code=503, detail="shock storage unavailable")
+            if outcome == "conflict":
+                raise HTTPException(status_code=409, detail="conflicting impact_event_id")
+            if outcome == "new":
+                background.add_task(sender.flush, grader)
+            event = item["payload"]["events"][0]
+            log.info("AI① SHOCK_EVENT %s %s r=%s → %s (%s)", msg.bridge_id, event_id,
+                     msg.score_ratio, event["risk_level"], outcome)
+            return JSONResponse(status_code=201 if outcome == "new" else 200, content={
+                "status": "received", "duplicate": outcome == "duplicate", "shock_event_id": event_id,
+                "risk_level": event["risk_level"], "risk_score": event["risk_score"], "delivery": item["status"]})
         if kind == "AI1_STATUS":
             log.info("AI① AI1_STATUS  %s %s %s", msg.bridge_id, msg.ai1_state, msg.status_at)
             background.add_task(sender.send_status, grader.status_payload(msg))

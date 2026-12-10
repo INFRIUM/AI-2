@@ -5,8 +5,9 @@ import math
 import re
 from datetime import datetime, timezone
 from typing import Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 SCHEMA_VERSION = "ai2-hw-grade-v2"
 UTC_MS = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$")
@@ -104,6 +105,34 @@ class B2Result(_Base):
         if v is not None and (not math.isfinite(v) or v < 0):
             raise ValueError("score_ratio must be finite and >= 0 or null")
         return v
+
+
+class ShockEvent(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False, extra="allow")
+
+    message_type: Literal["SHOCK_EVENT"]
+    shock_event_id: UUID
+    bridge: Literal["BOX", "TRUSS"]
+    bridge_id: str = Field(pattern=r"\S")
+    start_at: str
+    end_at: str
+    judged_at: str
+    duration_s: float = Field(gt=0)
+    max_peak_g: float = Field(ge=0)
+    threshold_g: float = Field(gt=0)
+    score_ratio: float = Field(ge=0)
+    top_sensor: Literal["S1", "S2"]
+    ai1_model: Literal["SHOCK"]
+    ai1_model_version: str = Field(pattern=r"\S")
+    demo: bool
+
+    _times = field_validator("start_at", "end_at", "judged_at")(_utc)
+
+    @model_validator(mode="after")
+    def check_interval(self):
+        if datetime.fromisoformat(self.end_at) < datetime.fromisoformat(self.start_at):
+            raise ValueError("end_at precedes start_at")
+        return self
 
 
 class Ai1Status(_Base):

@@ -1,4 +1,4 @@
-"""Grade one AI1 B2_RESULT with the fixed v3 rules and keep a small result outbox for BE delivery.
+"""Grade AI1 B2_RESULT and SHOCK_EVENT messages and persist the BE outbox.
 
 Only results are kept (no raw or preprocessed data). The outbox file lets a restart keep duplicates stable:
 the same impact_event_id is never re-graded, so BE always gets the same body (contract 4-3).
@@ -16,7 +16,7 @@ from typing import Any, Callable
 import pandas as pd
 
 from src.hw_realtime.contract import (HELD_CODE, HELD_KO, LEVEL, SCHEMA_VERSION, STATE_CODE, Ai1Status, B2Result,
-                                      hold_text, utc_now)
+                                      ShockEvent, hold_text, utc_now)
 from src.model_sets.a1_hw_risk import HELD, sha256
 from src.model_sets.b2_hw_risk import grade as b2_grade
 from src.model_sets.b2_hw_risk import risk_score as b2_score
@@ -94,16 +94,27 @@ class Grader:
     # ------------------------------------------------------------ B2_RESULT
     def accept_result(self, msg: B2Result, raw: dict) -> tuple[str, dict]:
         """Return ("new" | "duplicate" | "conflict", item)."""
+        return self._enqueue(msg.impact_event_id, raw, lambda: self.grade_event(msg))
+
+    def accept_shock(self, msg: ShockEvent) -> tuple[str, dict]:
+        return self._enqueue(str(msg.shock_event_id), msg.model_dump(mode="json"),
+                             lambda: self.shock_grade_event(msg))
+
+    def _enqueue(self, event_id: str, raw: dict, make_payload: Callable[[], dict]) -> tuple[str, dict]:
         fp = fingerprint(raw)
         with self.lock:
-            old = self.items.get(msg.impact_event_id)
+            old = self.items.get(event_id)
             if old is not None:
                 return ("duplicate" if old["input_fingerprint"] == fp else "conflict"), old
-            item = {"impact_event_id": msg.impact_event_id, "input_fingerprint": fp,
-                    "payload": self.grade_event(msg), "status": "pending", "attempts": 0,
+            item = {"impact_event_id": event_id, "input_fingerprint": fp,
+                    "payload": make_payload(), "status": "pending", "attempts": 0,
                     "next_try": 0.0, "last_response": None}
-            self.items[msg.impact_event_id] = item
-            self._save()
+            self.items[event_id] = item
+            try:
+                self._save()
+            except OSError:
+                del self.items[event_id]
+                raise
             return "new", item
 
     def grade_event(self, m: B2Result) -> dict:
@@ -130,6 +141,34 @@ class Grader:
                            "ai1_baseline_id": m.ai1_baseline_id},
             "bridges": [self.bridge_block(m.bridge_id, m.bridge, m.ai1_model_version, m.ai1_model, m.demo)],
             "events": [event],
+        }
+
+    def shock_grade_event(self, msg: ShockEvent) -> dict:
+        grade, score = grade_one(msg.score_ratio, held=False)
+        event = {
+            "impact_event_id": str(msg.shock_event_id), "impact_at": msg.start_at,
+            "judged_at": msg.judged_at, "graded_at": self.clock(),
+            "bridge_id": msg.bridge_id, "bridge": msg.bridge,
+            "ai1_model": msg.ai1_model, "ai1_model_version": msg.ai1_model_version,
+            "score_ratio": msg.score_ratio, "risk_score": round(score, 4),
+            "risk_level": LEVEL[grade], "risk_level_ko": grade,
+            "hold_code": "", "hold_text": "",
+            "reason": f"SHOCK {msg.top_sensor} peak {msg.max_peak_g:g}g / 임계 {msg.threshold_g:g}g",
+        }
+        bridge = {
+            "bridge_id": msg.bridge_id, "bridge": msg.bridge,
+            "models": [{
+                "model_family": "SHOCK", "ai1_model": msg.ai1_model,
+                "ai1_model_version": msg.ai1_model_version,
+                "hw_state": "검증 미실시", "hw_state_code": "NOT_VALIDATED",
+            }],
+            "display": ({"mode": "DEMO", "text": "합성 시연 (검증 아님)"} if msg.demo
+                        else {"mode": "GRADE", "text": "충격 감지"}),
+        }
+        return {
+            "schema_version": SCHEMA_VERSION, "message_type": "GRADE_EVENT", "demo": msg.demo,
+            "provenance": {**self.provenance, "ai1_model_version": msg.ai1_model_version},
+            "bridges": [bridge], "events": [event],
         }
 
     # ------------------------------------------------------------ AI1_STATUS

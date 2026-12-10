@@ -61,6 +61,46 @@ def test_same_rule_as_v3():
         assert grade_one(r, False) == (exp_g, exp_s)
 
 
+@pytest.mark.parametrize(("ratio", "level", "score"), [
+    (1.0, "NORMAL", 26.0),
+    (2.0, "CAUTION", 49.0),
+    (2.5, "WARNING", 64.0),
+    (3.0, "WARNING", 79.0),
+    (3.5, "DANGER", 89.5),
+    (13.1, "DANGER", 100.0),
+])
+def test_shock_grade_delivery_and_deduplication(tmp_path, ratio, level, score):
+    client, grader, _, be, _ = make(tmp_path)
+    event = dict(message_type="SHOCK_EVENT", shock_event_id="e21fa27d-6964-4357-ba1c-8c5cc6b00714",
+                 bridge="TRUSS", bridge_id="BRIDGE_DEV", start_at="2026-12-10T00:00:00Z",
+                 end_at="2026-12-10T00:00:02Z", judged_at="2026-12-10T00:00:03Z",
+                 duration_s=2, max_peak_g=ratio * 0.031, threshold_g=0.031, score_ratio=ratio,
+                 top_sensor="S1", ai1_model="SHOCK", ai1_model_version="1.0", demo=False)
+    assert client.post(PATH, json=event).status_code == 401
+    assert client.post(PATH, json={**event, "threshold_g": 0}, headers=H).status_code == 422
+    response = client.post(PATH, json=event, headers=H)
+    assert response.status_code == 201
+    assert response.json()["risk_level"] == level
+    assert response.json()["risk_score"] == score
+    assert grader.counts() == {"sent": 1}
+
+    payload = be.received[0]["body"]
+    assert payload["message_type"] == "GRADE_EVENT"
+    assert payload["demo"] is False
+    assert payload["bridges"][0]["display"]["mode"] == "GRADE"
+    graded = payload["events"][0]
+    assert graded["impact_event_id"] == event["shock_event_id"]
+    assert graded["impact_at"] == event["start_at"]
+    assert graded["ai1_model"] == "SHOCK"
+    assert (graded["risk_level"], graded["risk_score"]) == (level, score)
+
+    restarted, _, _, restarted_be, _ = make(tmp_path)
+    retry = restarted.post(PATH, json=event, headers=H)
+    assert retry.status_code == 200 and retry.json()["duplicate"]
+    assert restarted.post(PATH, json={**event, "top_sensor": "S2"}, headers=H).status_code == 409
+    assert not restarted_be.received
+
+
 def test_grade_event_and_be_delivery(tmp_path):
     client, grader, sender, be, _ = make(tmp_path)
     res = client.post(PATH, json=msg(), headers=H)
